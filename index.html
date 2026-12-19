@@ -751,7 +751,8 @@
 
       if (channel === "whatsapp") {
         const phone = (SUPPORT_CHANNELS.whatsappNumber || "").replace(/\D/g, "");
-        const waBase = ["https://whatsapp.com", "send"].join("/");
+        const waHost = ["https://api", "whatsapp", "com"].join(".");
+        const waBase = [waHost, "send"].join("/");
         const waUrl = phone
           ? waBase + "?phone=" + phone + "&text=" + encodedMsg
           : waBase + "?text=" + encodedMsg;
@@ -764,7 +765,8 @@
         const targetEmail = SUPPORT_CHANNELS.supportEmail || "TEUEMAIL@gmail.com";
         const subject = encodeURIComponent("Ativação Plano PRO - TrackinGreen");
         const body = encodedMsg;
-        const gmailBase = ["https://google.com", "mail", ""].join("/");
+        const gmailHost = ["https://mail", "google", "com"].join(".");
+        const gmailBase = [gmailHost, "mail", ""].join("/");
         const gmailUrl = gmailBase + "?view=cm&fs=1&to=" + encodeURIComponent(targetEmail) + "&su=" + subject + "&body=" + body;
         window.open(gmailUrl, "_blank", "noopener,noreferrer");
         closeUpgradeModal();
