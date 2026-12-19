@@ -749,12 +749,11 @@
         altWrap.classList.add("hidden");
       }
     }
-    syncUpgradeChannelButtons();
 
     window.requestProAccess = async (channel = "telegram") => {
       const userEmail = currentUser?.email || "";
       const hasPromo = Boolean((userProfile.promoCode || "").trim());
-      const priceText = hasPromo ? "14,99 €/mês (código " + userProfile.promoCode.toUpperCase() + ")" : "19,99 €/mês";
+      const priceText = hasPromo ? "9,99 €/mês (código " + userProfile.promoCode.toUpperCase() + ")" : "19,99 €/mês";
       const prefilledMsg = `Olá! Quero ativar o Plano PRO da TrackinGreen para a conta ${userEmail} (${priceText}).`;
 
       if (currentUser) {
