@@ -770,7 +770,8 @@
       }
 
       if (channel === "whatsapp" && SUPPORT_CHANNELS.whatsappNumber) {
-        window.open(`https://wa.me{SUPPORT_CHANNELS.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(prefilledMsg)}`, "_blank", "noopener,noreferrer");
+        const phone = SUPPORT_CHANNELS.whatsappNumber.replace(/\D/g, "");
+        window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(prefilledMsg), "_blank", "noopener,noreferrer");
         closeUpgradeModal();
         return;
       }
@@ -778,13 +779,12 @@
       if (channel === "email" && SUPPORT_CHANNELS.supportEmail) {
         const subject = encodeURIComponent("Ativação Plano PRO - TrackinGreen");
         const body = encodeURIComponent(prefilledMsg);
-        window.location.href = `mailto:${SUPPORT_CHANNELS.supportEmail}?subject=${subject}&body=${body}`;
+        window.location.href = "mailto:" + SUPPORT_CHANNELS.supportEmail + "?subject=" + subject + "&body=" + body;
         closeUpgradeModal();
         return;
       }
 
-      const startParam = hasPromo ? "promo" : "normal";
-      window.open(`https://t.me{SUPPORT_CHANNELS.telegramBot}?start=${startParam}`, "_blank", "noopener,noreferrer");
+      window.open("https://t.me/" + SUPPORT_CHANNELS.telegramBot, "_blank", "noopener,noreferrer");
       closeUpgradeModal();
     };
 
