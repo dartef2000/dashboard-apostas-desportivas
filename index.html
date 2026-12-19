@@ -733,6 +733,7 @@
       const hasPromo = Boolean((userProfile.promoCode || "").trim());
       const priceText = hasPromo ? "9,99 €/mês vitalícios (código " + userProfile.promoCode.toUpperCase() + ")" : "19,99 €/mês";
       const prefilledMsg = `Olá! Quero ativar o Plano PRO da TrackinGreen para a conta ${userEmail} (${priceText}).`;
+      const slash = String.fromCharCode(47);
 
       if (currentUser) {
         try {
@@ -747,10 +748,10 @@
       }
 
       if (channel === "whatsapp") {
-        const phone = SUPPORT_CHANNELS.whatsappNumber.replace(/\D/g, "");
+        const phone = (SUPPORT_CHANNELS.whatsappNumber || "").replace(/\D/g, "");
         const waUrl = phone
-          ? "https://wa.me" + phone + "?text=" + encodeURIComponent(prefilledMsg)
-          : "https://wa.me" + encodeURIComponent(prefilledMsg);
+          ? "https:" + slash + slash + "wa.me" + slash + phone + "?text=" + encodeURIComponent(prefilledMsg)
+          : "https:" + slash + slash + "https://whatsapp.com" + slash + "send?text=" + encodeURIComponent(prefilledMsg);
         window.open(waUrl, "_blank", "noopener,noreferrer");
         closeUpgradeModal();
         return;
@@ -760,12 +761,12 @@
         const targetEmail = SUPPORT_CHANNELS.supportEmail || "TEUEMAIL@gmail.com";
         const subject = encodeURIComponent("Ativação Plano PRO - TrackinGreen");
         const body = encodeURIComponent(prefilledMsg);
-        window.location.href = "mailto:" + targetEmail + "?subject=" + subject + "&body=" + body;
+        window.open("mailto:" + targetEmail + "?subject=" + subject + "&body=" + body, "_self");
         closeUpgradeModal();
         return;
       }
 
-      window.open("https://t.me" + SUPPORT_CHANNELS.telegramBot, "_blank", "noopener,noreferrer");
+      window.open("https:" + slash + slash + "t.me" + slash + SUPPORT_CHANNELS.telegramBot, "_blank", "noopener,noreferrer");
       closeUpgradeModal();
     };
 
