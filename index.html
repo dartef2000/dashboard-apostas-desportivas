@@ -299,9 +299,19 @@
         <p id="upgradePriceValue" class="text-2xl font-extrabold text-emerald-400">19,99 € <span class="text-xs font-normal text-slate-400">/ mês</span></p>
         <p id="upgradePromoBadge" class="text-[11px] text-emerald-400 hidden">Preço Exclusivo da Comunidade aplicado!</p>
       </div>
-      <button type="button" onclick="requestProAccess()" id="requestProBtn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition-colors">
-        Quero o Plano Pro
-      </button>
+      <div class="space-y-2 pt-1">
+        <button type="button" onclick="requestProAccess('telegram')" id="btnUpgradeTelegram" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
+          <span>✈️</span> Ativar via Telegram (Automático)
+        </button>
+      <div id="altUpgradeChannels" class="hidden grid-cols-2 gap-2">
+          <button type="button" onclick="requestProAccess('whatsapp')" id="btnUpgradeWhatsApp" class="hidden bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
+            <span>💬</span> WhatsApp
+          </button>
+          <button type="button" onclick="requestProAccess('email')" id="btnUpgradeEmail" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
+            <span>✉️</span> Email
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -712,25 +722,70 @@
       document.getElementById("upgradeModal").classList.remove("flex");
     };
 
-    window.requestProAccess = async () => {
-      const btn = document.getElementById("requestProBtn");
-      btn.disabled = true;
-      btn.textContent = "A abrir assistente Telegram...";
+    const SUPPORT_CHANNELS = {
+      telegramBot: "assistente_trackingreen_pro_bot",
+      whatsappNumber: "", // Ex: "351912345678"
+      supportEmail: ""    // Ex: "suporte@trackingreen.pt"
+    };
+
+    function syncUpgradeChannelButtons() {
+      const waBtn = document.getElementById("btnUpgradeWhatsApp");
+      const emBtn = document.getElementById("btnUpgradeEmail");
+      const altWrap = document.getElementById("altUpgradeChannels");
+      if (!altWrap) return;
+
+      const hasWa = Boolean(SUPPORT_CHANNELS.whatsappNumber.trim());
+      const hasEm = Boolean(SUPPORT_CHANNELS.supportEmail.trim());
+
+      if (waBtn) waBtn.classList.toggle("hidden", !hasWa);
+      if (emBtn) emBtn.classList.toggle("hidden", !hasEm);
+
+      if (hasWa || hasEm) {
+        altWrap.classList.remove("hidden");
+        altWrap.classList.add("grid");
+        altWrap.classList.toggle("grid-cols-2", hasWa && hasEm);
+        altWrap.classList.toggle("grid-cols-1", !(hasWa && hasEm));
+      } else {
+        altWrap.classList.add("hidden");
+      }
+    }
+    syncUpgradeChannelButtons();
+
+    window.requestProAccess = async (channel = "telegram") => {
+      const userEmail = currentUser?.email || "";
+      const hasPromo = Boolean((userProfile.promoCode || "").trim());
+      const priceText = hasPromo ? "14,99 €/mês (código " + userProfile.promoCode.toUpperCase() + ")" : "19,99 €/mês";
+      const prefilledMsg = `Olá! Quero ativar o Plano PRO da TrackinGreen para a conta ${userEmail} (${priceText}).`;
 
       if (currentUser) {
-        await setDoc(doc(db, "users", currentUser.uid), {
-          interestedInPro: true,
-          requestedAt: Date.now()
-        }, { merge: true });
+        try {
+          await setDoc(doc(db, "users", currentUser.uid), {
+            interestedInPro: true,
+            upgradeRequested: true,
+            requestedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {
+          console.warn("Aviso ao registar pedido PRO:", e);
+        }
       }
 
-      window.open("https://t.me/assistente_trackingreen_pro_bot", "_blank", "noopener,noreferrer");
-
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.textContent = "Quero o Plano Pro";
+      if (channel === "whatsapp" && SUPPORT_CHANNELS.whatsappNumber) {
+        window.open(`https://wa.me{SUPPORT_CHANNELS.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(prefilledMsg)}`, "_blank", "noopener,noreferrer");
         closeUpgradeModal();
-      }, 1000);
+        return;
+      }
+
+      if (channel === "email" && SUPPORT_CHANNELS.supportEmail) {
+        const subject = encodeURIComponent("Ativação Plano PRO - TrackinGreen");
+        const body = encodeURIComponent(prefilledMsg);
+        window.location.href = `mailto:${SUPPORT_CHANNELS.supportEmail}?subject=${subject}&body=${body}`;
+        closeUpgradeModal();
+        return;
+      }
+
+      const startParam = hasPromo ? "promo" : "normal";
+      window.open(`https://t.me{SUPPORT_CHANNELS.telegramBot}?start=${startParam}`, "_blank", "noopener,noreferrer");
+      closeUpgradeModal();
     };
 
     function renderBankSelect() {
