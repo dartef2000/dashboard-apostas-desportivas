@@ -303,11 +303,11 @@
         <button type="button" onclick="requestProAccess('telegram')" id="btnUpgradeTelegram" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-xl transition-colors flex items-center justify-center gap-2">
           <span>✈️</span> Ativar via Telegram
         </button>
-      <div id="altUpgradeChannels" class="grid-cols-2 gap-2">
-          <button type="button" onclick="requestProAccess('whatsapp')" id="btnUpgradeWhatsApp" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
+        <div id="altUpgradeChannels" class="grid grid-cols-2 gap-2 w-full">
+          <button type="button" onclick="requestProAccess('whatsapp')" id="btnUpgradeWhatsApp" class="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
             <span>💬</span> WhatsApp
           </button>
-          <button type="button" onclick="requestProAccess('email')" id="btnUpgradeEmail" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
+          <button type="button" onclick="requestProAccess('email')" id="btnUpgradeEmail" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
             <span>✉️</span> Email
           </button>
         </div>
@@ -724,36 +724,14 @@
 
     const SUPPORT_CHANNELS = {
       telegramBot: "assistente_trackingreen_pro_bot",
-      whatsappNumber: "", // Ex: "351912345678"
-      supportEmail: ""    // Ex: "suporte@trackingreen.pt"
+      whatsappNumber: "", // Quando tiveres número, mete aqui (ex: "351912345678")
+      supportEmail: "TEUEMAIL@gmail.com"
     };
-
-    function syncUpgradeChannelButtons() {
-      const waBtn = document.getElementById("btnUpgradeWhatsApp");
-      const emBtn = document.getElementById("btnUpgradeEmail");
-      const altWrap = document.getElementById("altUpgradeChannels");
-      if (!altWrap) return;
-
-      const hasWa = Boolean(SUPPORT_CHANNELS.whatsappNumber.trim());
-      const hasEm = Boolean(SUPPORT_CHANNELS.supportEmail.trim());
-
-      if (waBtn) waBtn.classList.toggle("hidden", !hasWa);
-      if (emBtn) emBtn.classList.toggle("hidden", !hasEm);
-
-      if (hasWa || hasEm) {
-        altWrap.classList.remove("hidden");
-        altWrap.classList.add("grid");
-        altWrap.classList.toggle("grid-cols-2", hasWa && hasEm);
-        altWrap.classList.toggle("grid-cols-1", !(hasWa && hasEm));
-      } else {
-        altWrap.classList.add("hidden");
-      }
-    }
 
     window.requestProAccess = async (channel = "telegram") => {
       const userEmail = currentUser?.email || "";
       const hasPromo = Boolean((userProfile.promoCode || "").trim());
-      const priceText = hasPromo ? "9,99 €/mês (código " + userProfile.promoCode.toUpperCase() + ")" : "19,99 €/mês";
+      const priceText = hasPromo ? "9,99 €/mês vitalícios (código " + userProfile.promoCode.toUpperCase() + ")" : "19,99 €/mês";
       const prefilledMsg = `Olá! Quero ativar o Plano PRO da TrackinGreen para a conta ${userEmail} (${priceText}).`;
 
       if (currentUser) {
@@ -768,22 +746,26 @@
         }
       }
 
-      if (channel === "whatsapp" && SUPPORT_CHANNELS.whatsappNumber) {
+      if (channel === "whatsapp") {
         const phone = SUPPORT_CHANNELS.whatsappNumber.replace(/\D/g, "");
-        window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(prefilledMsg), "_blank", "noopener,noreferrer");
+        const waUrl = phone
+          ? "https://wa.me" + phone + "?text=" + encodeURIComponent(prefilledMsg)
+          : "https://wa.me" + encodeURIComponent(prefilledMsg);
+        window.open(waUrl, "_blank", "noopener,noreferrer");
         closeUpgradeModal();
         return;
       }
 
-      if (channel === "email" && SUPPORT_CHANNELS.supportEmail) {
+      if (channel === "email") {
+        const targetEmail = SUPPORT_CHANNELS.supportEmail || "TEUEMAIL@gmail.com";
         const subject = encodeURIComponent("Ativação Plano PRO - TrackinGreen");
         const body = encodeURIComponent(prefilledMsg);
-        window.location.href = "mailto:" + SUPPORT_CHANNELS.supportEmail + "?subject=" + subject + "&body=" + body;
+        window.location.href = "mailto:" + targetEmail + "?subject=" + subject + "&body=" + body;
         closeUpgradeModal();
         return;
       }
 
-      window.open("https://t.me/" + SUPPORT_CHANNELS.telegramBot, "_blank", "noopener,noreferrer");
+      window.open("https://t.me" + SUPPORT_CHANNELS.telegramBot, "_blank", "noopener,noreferrer");
       closeUpgradeModal();
     };
 
