@@ -729,10 +729,13 @@
     };
 
     window.requestProAccess = async (channel = "telegram") => {
-      const userEmail = currentUser?.email || "";
+      const userEmail = currentUser ? currentUser.email : "";
       const hasPromo = Boolean((userProfile.promoCode || "").trim());
-      const priceText = hasPromo ? "9,99 €/mês vitalícios (código " + userProfile.promoCode.toUpperCase() + ")" : "19,99 €/mês";
-      const prefilledMsg = `Olá! Quero ativar o Plano PRO da TrackinGreen para a conta ${userEmail} (${priceText}).`;
+      const priceText = hasPromo
+        ? "9,99 €/mês vitalícios (código " + userProfile.promoCode.toUpperCase() + ")"
+        : "19,99 €/mês";
+      const prefilledMsg = "Olá! Quero ativar o Plano PRO da TrackinGreen para a conta " + userEmail + " (" + priceText + ").";
+      const encodedMsg = encodeURIComponent(prefilledMsg);
 
       if (currentUser) {
         try {
@@ -748,9 +751,10 @@
 
       if (channel === "whatsapp") {
         const phone = (SUPPORT_CHANNELS.whatsappNumber || "").replace(/\D/g, "");
+        const waBase = ["https://whatsapp.com", "send"].join("/");
         const waUrl = phone
-          ? `https://whatsapp.com{phone}&text=${encodeURIComponent(prefilledMsg)}`
-          : `https://whatsapp.com{encodeURIComponent(prefilledMsg)}`;
+          ? waBase + "?phone=" + phone + "&text=" + encodedMsg
+          : waBase + "?text=" + encodedMsg;
         window.open(waUrl, "_blank", "noopener,noreferrer");
         closeUpgradeModal();
         return;
@@ -759,15 +763,17 @@
       if (channel === "email") {
         const targetEmail = SUPPORT_CHANNELS.supportEmail || "TEUEMAIL@gmail.com";
         const subject = encodeURIComponent("Ativação Plano PRO - TrackinGreen");
-        const body = encodeURIComponent(prefilledMsg);
-        const gmailUrl = `https://google.com{encodeURIComponent(targetEmail)}&su=${subject}&body=${body}`;
+        const body = encodedMsg;
+        const gmailBase = ["https://google.com", "mail", ""].join("/");
+        const gmailUrl = gmailBase + "?view=cm&fs=1&to=" + encodeURIComponent(targetEmail) + "&su=" + subject + "&body=" + body;
         window.open(gmailUrl, "_blank", "noopener,noreferrer");
         closeUpgradeModal();
         return;
       }
 
       const botName = (SUPPORT_CHANNELS.telegramBot || "assistente_trackingreen_pro_bot").replace("@", "").trim();
-      window.open(`https://t.me{botName}`, "_blank", "noopener,noreferrer");
+      const tgUrl = ["https://t.me", botName].join("/");
+      window.open(tgUrl, "_blank", "noopener,noreferrer");
       closeUpgradeModal();
     };
 
